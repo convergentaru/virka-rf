@@ -17,3 +17,20 @@
 ## Публикация
 
 Репозиторий `convergentaru/virka-rf`, ветка `main`, корень репозитория. Для GitHub Pages выберите **Deploy from a branch → main → /(root)**.
+
+
+## Международное исследование 2026–2029
+
+Создана отдельная исследовательская база: [research/README.md](research/README.md).
+
+- [Главный промпт для исследовательских агентов](research/MASTER-RESEARCH-PROMPT.md)
+- [Первичный executive brief](research/00-executive/README.md)
+- [Конкуренты и технологические аналоги](research/02-competitors/README.md)
+- [Гранты и финансирование](research/03-grants/README.md)
+- [Страновые досье](research/04-countries/README.md)
+- [Юридические модели входа](research/05-legal-entry/README.md)
+- [Стартап-экосистемы и M&A](research/06-partners-startups-ma/README.md)
+- [Агентная исследовательская система](research/07-agent-system/README.md)
+- [Реестр источников](research/08-sources/README.md)
+
+Исследование охватывает рынок роботизированного ремонта и продления срока службы кровель, конкурентов, патенты, национальные и европейские гранты, регистрацию и приобретение компаний, стартап-экосистемы и план выхода на рынки до конца 2029 года.
