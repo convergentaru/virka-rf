@@ -33,6 +33,13 @@
 
 ## Основные документы
 
+## Международная стратегия и финансовая модель
+
+- [Глобальная стратегия экспансии и финансовый план 2027–2031](strategy/global-expansion-financial-plan-2027-2031.md)
+- [Инвестиционная концепция](docs/investment-case-virka-2026.md)
+- [Инвестиционный тизер](docs/investor-teaser-virka.md)
+
+
 - [Инвестиционная концепция VIRKA](docs/investment-case-virka-2026.md)
 - [Выход на рынок Беларуси](docs/market-entry-belarus.md)
 - [Патентный ландшафт России](docs/patent-landscape-russia-ruberoid-reuse.md)
