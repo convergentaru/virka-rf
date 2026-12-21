@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIRKA Inspection — цифровой отчёт обследования кровли (демо)</title>
+<style>
+  :root { --bg:#0b1220; --card:#111c33; --line:#1e293b; --ink:#e2e8f0; --muted:#94a3b8; --red:#f87171; --amber:#fbbf24; --green:#34d399; --blue:#38bdf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"DejaVu Sans",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:18px 24px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:20px; }
+  .badge { background:#7c2d12; color:#fed7aa; font-size:12px; padding:3px 8px; border-radius:999px; }
+  main { display:grid; grid-template-columns: 1fr 360px; gap:16px; padding:16px 24px 40px; align-items:start; }
+  @media (max-width: 980px) { main { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  .meta { display:grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap:10px; font-size:13px; }
+  .meta div { background:#0f172a; padding:10px; border-radius:8px; }
+  .meta b { display:block; margin-top:4px; font-size:14px; }
+  svg#plan { width:100%; height:auto; background:#0f172a; border-radius:10px; }
+  .zone { fill:#1e293b; stroke:#334155; stroke-dasharray:5 4; }
+  .defect { cursor:pointer; }
+  .defect circle { stroke:#0b1220; stroke-width:2; }
+  .defect:hover circle { stroke:#fff; }
+  .defect.dim { opacity:.15; }
+  .sev-high circle { fill:var(--red); } .sev-medium circle { fill:var(--amber); } .sev-low circle { fill:var(--green); }
+  .kpi { display:grid; grid-template-columns: repeat(3,1fr); gap:10px; }
+  .kpi .box { background:#0f172a; border-radius:10px; padding:12px; text-align:center; }
+  .kpi .num { font-size:22px; font-weight:700; }
+  .kpi .lbl { font-size:11px; color:var(--muted); }
+  .row { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px dashed var(--line); font-size:13px; }
+  .total { font-size:18px; color:var(--blue); font-weight:700; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th,td { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .sev { padding:2px 6px; border-radius:6px; font-size:11px; white-space:nowrap; }
+  .s-high { background:#7f1d1d; color:#fecaca; } .s-medium { background:#78350f; color:#fde68a; } .s-low { background:#064e3b; color:#a7f3d0; }
+  label.filter { font-size:13px; margin-right:12px; cursor:pointer; }
+  button { background:#2563eb; color:#fff; border:0; border-radius:8px; padding:8px 12px; cursor:pointer; margin-top:10px; margin-right:8px; }
+  button.ghost { background:transparent; border:1px solid var(--blue); color:var(--blue); }
+  #detail { background:#0f172a; border-radius:8px; padding:12px; font-size:13px; margin-top:10px; min-height:110px; }
+  .small { font-size:11.5px; color:var(--muted); }
+  @media print {
+    body { background:#fff; color:#111; } header, .no-print { display:none !important; }
+    main { display:block; padding:0; } .card { border:0; background:#fff; }
+    .meta div,.kpi .box,#detail,svg#plan { background:#fff; color:#111; }
+    svg#plan text { fill:#111; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>VIRKA Inspection — цифровой отчёт обследования плоской кровли</h1>
+  <span class="badge">ДЕМОНСТРАЦИОННЫЕ ДАННЫЕ</span>
+</header>
+<main>
+  <div>
+    <section class="card">
+      <h2 id="objName">Объект</h2>
+      <div class="meta" id="meta"></div>
+    </section>
+    <section class="card" style="margin-top:16px">
+      <h2>План кровли и карта дефектов</h2>
+      <svg id="plan" viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg" aria-label="План кровли с дефектами"></svg>
+      <div class="no-print" style="margin-top:8px">
+        <label class="filter"><input type="checkbox" class="f" value="high" checked> <span style="color:var(--red)">●</span> Высокая</label>
+        <label class="filter"><input type="checkbox" class="f" value="medium" checked> <span style="color:var(--amber)">●</span> Средняя</label>
+        <label class="filter"><input type="checkbox" class="f" value="low" checked> <span style="color:var(--green)">●</span> Низкая</label>
+        <button id="reset" class="ghost">Показать все</button>
+      </div>
+      <p class="small">Нажмите на дефект на плане или в таблице, чтобы увидеть описание и объём ремонта. Плановые допущения; не оферта.</p>
+    </section>
+    <section class="card" style="margin-top:16px">
+      <h2>Ведомость дефектов</h2>
+      <table id="defectsTable"></table>
+    </section>
+    <section class="card" style="margin-top:16px">
+      <h2>Рекомендации по ремонту</h2>
+      <div id="recs"></div>
+    </section>
+  </div>
+  <aside>
+    <section class="card">
+      <h2>Сводка</h2>
+      <div class="kpi">
+        <div class="box"><div class="num" id="kpiCount">0</div><div class="lbl">дефектов</div></div>
+        <div class="box"><div class="num" id="kpiHigh" style="color:var(--red)">0</div><div class="lbl">высокой крит.</div></div>
+        <div class="box"><div class="num" id="kpiArea">0</div><div class="lbl">м² поражено</div></div>
+      </div>
+      <div style="margin-top:12px">
+        <div class="row"><span>Общая площадь кровли</span><b id="roofArea"></b></div>
+        <div class="row"><span>Оценка ремонта (мин)</span><b id="sumLow"></b></div>
+        <div class="row"><span>Оценка ремонта (макс)</span><b id="sumHigh"></b></div>
+        <div class="row" style="border:0;padding-top:8px"><span class="total">Диапазон</span><span class="total" id="sumRange"></span></div>
+      </div>
+      <p class="small" id="disclaimer"></p>
+      <button id="printBtn" class="no-print">Печать / PDF</button>
+      <button id="jsonBtn" class="ghost no-print">Скачать JSON</button>
+    </section>
+    <section class="card" style="margin-top:16px">
+      <h2>Карточка дефекта</h2>
+      <div id="detail">Выберите дефект на плане.</div>
+    </section>
+  </aside>
+</main>
+<script>window.REPORT_DATA = __DATA__;</script>
+<script>
+const D = window.REPORT_DATA;
+const fmt = n => n.toLocaleString('ru-RU') + ' ₽';
+const sevLabel = {high:'Высокая', medium:'Средняя', low:'Низкая'};
+const svg = document.getElementById('plan');
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  Object.entries(attrs || {}).forEach(([k,v]) => e.setAttribute(k, v));
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+document.getElementById('objName').textContent = D.object.name + ' — ' + D.object.address;
+document.getElementById('meta').innerHTML = [
+  ['Площадь кровли', D.object.roof_area_m2 + ' м²'],
+  ['Тип кровли', D.object.roof_type],
+  ['Год постройки', D.object.year_built],
+  ['Последний ремонт', D.object.last_repair],
+  ['Дата обследования', D.inspection.date],
+  ['Погода', D.inspection.weather],
+  ['Периметр парапета', D.object.parapet_m + ' м.п.'],
+  ['Метод', D.inspection.method]
+].map(([k,v]) => '<div>'+k+'<b>'+v+'</b></div>').join('');
+document.getElementById('roofArea').textContent = D.object.roof_area_m2 + ' м²';
+document.getElementById('disclaimer').textContent = D.disclaimer;
+
+// --- план кровли ---
+const W = 900, H = 560, PAD = 40;
+const roofX = PAD, roofY = PAD, roofW = W - PAD*2, roofH = H - PAD*2;
+svg.appendChild(el('rect', {x: roofX, y: roofY, width: roofW, height: roofH, fill:'#0f172a', stroke:'#64748b', 'stroke-width':2, rx:6}));
+D.zones.forEach(z => {
+  const g = el('g');
+  g.appendChild(el('rect', {x: roofX + z.x*roofW, y: roofY + z.y*roofH, width: z.w*roofW, height: z.h*roofH, class:'zone', rx:4}));
+  g.appendChild(el('text', {x: roofX + z.x*roofW + 8, y: roofY + z.y*roofH + 18, fill:'#64748b', 'font-size':12}, z.name));
+  svg.appendChild(g);
+});
+// воронки (условно)
+[[0.46,0.20],[0.10,0.90],[0.90,0.90]].forEach(([x,y],i)=>{
+  svg.appendChild(el('circle', {cx: roofX + x*roofW, cy: roofY + y*roofH, r:6, fill:'#0f172a', stroke:'#38bdf8', 'stroke-width':2}));
+  svg.appendChild(el('text', {x: roofX + x*roofW + 10, y: roofY + y*roofH + 4, fill:'#38bdf8', 'font-size':11}, 'воронка ' + (i+1)));
+});
+
+const table = document.getElementById('defectsTable');
+function renderTable(visible) {
+  let html = '<tr><th>ID</th><th>Дефект</th><th>Зона</th><th>Крит.</th><th>Площадь</th><th>Оценка, ₽</th></tr>';
+  visible.forEach(d => {
+    html += '<tr data-id="'+d.id+'" style="cursor:pointer"><td><b>'+d.id+'</b></td><td>'+d.type+'</td><td>'+d.zone+'</td><td><span class="sev s-'+d.severity+'">'+sevLabel[d.severity]+'</span></td><td>'+d.area_m2+' м²</td><td>'+d.cost_low_rub.toLocaleString('ru-RU')+'–'+d.cost_high_rub.toLocaleString('ru-RU')+'</td></tr>';
+  });
+  table.innerHTML = html;
+  table.querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => showDetail(tr.dataset.id));
+}
+function showDetail(id) {
+  const d = D.defects.find(x => x.id === id);
+  if (!d) return;
+  document.getElementById('detail').innerHTML =
+    '<div class="row"><span><b>'+d.id+' — '+d.type+'</b></span><span class="sev s-'+d.severity+'">'+sevLabel[d.severity]+'</span></div>' +
+    '<div class="small" style="margin:6px 0">Зона: '+d.zone+' · площадь: '+d.area_m2+' м²</div>' +
+    '<div style="margin:6px 0">'+d.desc+'</div>' +
+    '<div style="margin:6px 0"><b>Ремонт:</b> '+d.repair+'</div>' +
+    '<div><b>Оценка:</b> '+fmt(d.cost_low_rub)+' – '+fmt(d.cost_high_rub)+'</div>';
+}
+function visibleDefects() {
+  const active = new Set([...document.querySelectorAll('.f')].filter(c => c.checked).map(c => c.value));
+  return D.defects.filter(d => active.has(d.severity));
+}
+function render() {
+  const vis = visibleDefects();
+  svg.querySelectorAll('.defect').forEach(g => g.remove());
+  vis.forEach(d => {
+    const g = el('g', {class: 'defect sev-' + d.severity, 'data-id': d.id});
+    const cx = roofX + d.x*roofW, cy = roofY + d.y*roofH;
+    const r = 9 + Math.sqrt(d.area_m2) * 3;
+    g.appendChild(el('circle', {cx, cy, r: Math.min(r, 34)}));
+    g.appendChild(el('text', {x: cx, y: cy+4, fill:'#0b1220', 'font-size':11, 'font-weight':'bold', 'text-anchor':'middle'}, d.id.replace('D-','')));
+    g.addEventListener('click', () => showDetail(d.id));
+    svg.appendChild(g);
+  });
+  renderTable(vis);
+  const n = vis.length;
+  const high = vis.filter(d => d.severity === 'high').length;
+  const area = vis.reduce((a,d)=>a+d.area_m2,0);
+  const low = vis.reduce((a,d)=>a+d.cost_low_rub,0);
+  const highCost = vis.reduce((a,d)=>a+d.cost_high_rub,0);
+  document.getElementById('kpiCount').textContent = n;
+  document.getElementById('kpiHigh').textContent = high;
+  document.getElementById('kpiArea').textContent = area;
+  document.getElementById('sumLow').textContent = fmt(low);
+  document.getElementById('sumHigh').textContent = fmt(highCost);
+  document.getElementById('sumRange').textContent = fmt(low) + ' – ' + fmt(highCost);
+}
+document.querySelectorAll('.f').forEach(c => c.addEventListener('change', render));
+document.getElementById('reset').onclick = () => { document.querySelectorAll('.f').forEach(c => c.checked = true); render(); };
+document.getElementById('printBtn').onclick = () => window.print();
+document.getElementById('jsonBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(D, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'virka-inspection-report.json'; a.click();
+};
+render();
+document.getElementById('recs').innerHTML = D.recommendations.map(r =>
+  '<div class="row" style="display:block"><b>Приоритет '+r.priority+': '+r.title+'</b><div class="small">Срок: '+r.terms+' · Дефекты: '+r.items.join(', ')+'</div></div>'
+).join('');
+</script>
+</body>
+</html>

@@ -59,6 +59,16 @@
 
 Выход в каждую страну основывается на сравнении рынка, конкурентов, сырья, логистики, сертификации, правовых ограничений и конкретных партнёров.
 
+## VIRKA Inspection — цифровое обследование кровель
+
+Отдельный коммерческий продукт направления (услуга + цифровой отчёт, без ожидания робота):
+
+- [Описание продукта и демонстрационный отчёт](products/virka-inspection/README.md)
+- [Открыть интерактивный отчёт (демо)](products/virka-inspection/report.html)
+- [Коммерческое предложение](products/virka-inspection/docs/commercial-offer.md)
+- [План пилота](products/virka-inspection/docs/pilot-plan.md)
+- [Техническая дорожная карта робота](products/virka-inspection/docs/robotics-roadmap.md)
+
 ## Публичный сайт
 
 https://convergentaru.github.io/virka-rf/
