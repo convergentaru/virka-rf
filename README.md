@@ -69,6 +69,10 @@
 - [План пилота](products/virka-inspection/docs/pilot-plan.md)
 - [Техническая дорожная карта робота](products/virka-inspection/docs/robotics-roadmap.md)
 
+## VIRKA RF — связь группы роботов
+
+Отдельный подпроект локальной сети для 5–10 роботов и центрального компьютера Ubuntu: [обзор](projects/robot-network/README.md), [архитектура](projects/robot-network/ARCHITECTURE.md), [инвентаризация оборудования](projects/robot-network/HARDWARE-INVENTORY.md), [закупка и бюджет](projects/robot-network/PROCUREMENT.md), [Wi-Fi и LoRa](projects/robot-network/RADIO-OPTIONS.md), [план испытаний](projects/robot-network/TEST-PLAN.md).
+
 ## Публичный сайт
 
 https://convergentaru.github.io/virka-rf/
